@@ -1,0 +1,180 @@
+@startuml modelo
+title CoopeTica R.L. - Diagrama de clases
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam class {
+  BackgroundColor #FDFDFD
+  BorderColor #345
+}
+
+package "coopetica.modelo" {
+  interface Persistible {
+    +SEPARADOR : String
+    +toLinea() : String
+  }
+
+  class Sucursal {
+    -codigo : String
+    -nombre : String
+    +getTotalAportes() : double
+  }
+
+  class Asociado {
+    -cedula : String
+    -numeroAsociado : String
+    -nombre : String
+    -saldoAportes : double
+    +depositarAporte(monto : double)
+    +retirarAporte(monto : double)
+    +getPrestamoActivo() : Prestamo
+    +equals(otro : Object) : boolean
+  }
+
+  abstract class Cuenta {
+    -numero : String
+    -saldo : double
+    +depositar(monto : double)
+    +retirar(monto : double)
+    #{abstract} getSaldoMinimoPermitido() : double
+    +{abstract} getTipo() : String
+    +{abstract} calcularMovimientoMensual() : double
+  }
+
+  class CuentaAhorro {
+    +TASA_MENSUAL : double
+  }
+
+  class CuentaCorriente {
+    +LIMITE_SOBREGIRO : double
+    +COMISION_MENSUAL : double
+  }
+
+  class Prestamo {
+    -id : int
+    -monto : double
+    -plazoMeses : int
+    -fechaSolicitud : LocalDate
+    -nombrePolitica : String
+    -estado : EstadoPrestamo
+    +pagarCuota(numero : int)
+    +anular()
+    +estaActivo() : boolean
+  }
+
+  class Cuota {
+    -numero : int
+    -monto : double
+    -fechaVencimiento : LocalDate
+    -estado : EstadoCuota
+  }
+
+  enum EstadoPrestamo {
+    ACTIVO
+    CANCELADO
+    ANULADO
+  }
+
+  enum EstadoCuota {
+    PENDIENTE
+    PAGADA
+    ANULADA
+  }
+}
+
+package "coopetica.interes" {
+  interface PoliticaInteres {
+    +getNombre() : String
+    +getDescripcion() : String
+    +calcularInteresTotal(monto : double, plazoMeses : int) : double
+  }
+  class InteresSimple
+  class InteresSaldoDecreciente
+  class FabricaPoliticas {
+    +{static} crear(nombre : String) : PoliticaInteres
+  }
+}
+
+package "coopetica.servicio" {
+  class Cooperativa {
+    -sucursales : ArrayList<Sucursal>
+    -asociados : ArrayList<Asociado>
+    -prestamos : ArrayList<Prestamo>
+    +registrarSucursal(...)
+    +registrarAsociado(...)
+    +abrirCuenta(...)
+    +solicitarPrestamo(...)
+    +guardar()
+    +cargar()
+  }
+}
+
+package "coopetica.persistencia" {
+  class GestorPersistencia <<Singleton>> {
+    -{static} instancia : GestorPersistencia
+    +{static} getInstancia() : GestorPersistencia
+    +inicializar()
+    +escribirLineas(archivo, elementos)
+    +leerLineas(archivo) : List<String[]>
+  }
+}
+
+package "coopetica.reportes" {
+  class GeneradorReportes {
+    +{static} reporteAsociadosPorSucursal(c)
+    +{static} reporteEstadoPrestamos(c)
+    +{static} guardarReporte(texto, archivo)
+  }
+}
+
+package "coopetica.gui" {
+  class VentanaPrincipal
+  class "Ventanas de módulo\n(Sucursales, Asociados, Aportes,\nCuentas, Préstamos, Reportes)" as Ventanas
+}
+
+' Generalización
+Cuenta <|-- CuentaAhorro
+Cuenta <|-- CuentaCorriente
+
+' Realización de interfaces
+Persistible <|.. Sucursal
+Persistible <|.. Asociado
+Persistible <|.. Cuenta
+Persistible <|.. Prestamo
+Persistible <|.. Cuota
+PoliticaInteres <|.. InteresSimple
+PoliticaInteres <|.. InteresSaldoDecreciente
+
+' Agregación
+Sucursal "1" o-- "0..*" Asociado : agrupa
+
+' Composición
+Prestamo "1" *-- "1..*" Cuota : se compone de
+
+' Asociación
+Asociado "1" -- "0..*" Cuenta : posee
+Asociado "1" -- "0..*" Prestamo : historial
+Asociado "1" -- "0..1" Prestamo : /activo
+
+' Dependencia
+Prestamo ..> PoliticaInteres : <<usa al crearse>>
+Prestamo ..> EstadoPrestamo
+Cuota ..> EstadoCuota
+FabricaPoliticas ..> PoliticaInteres
+GeneradorReportes ..> Cooperativa : <<lee>>
+Cooperativa ..> GestorPersistencia : <<usa>>
+Cooperativa ..> FabricaPoliticas
+Cooperativa "1" o-- "0..*" Sucursal
+Cooperativa "1" o-- "0..*" Asociado
+Cooperativa "1" o-- "0..*" Prestamo
+VentanaPrincipal ..> Cooperativa
+Ventanas ..> Cooperativa
+Ventanas ..> GeneradorReportes
+
+note bottom of Asociado
+  Regla: un asociado puede tener
+  varios préstamos en su historial,
+  pero solo uno con estado ACTIVO.
+  Lo exige Asociado.agregarPrestamo().
+end note
+@enduml
