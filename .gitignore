@@ -1,0 +1,13 @@
+# Archivos generados (obligatorio según el enunciado)
+build/
+dist/
+nbproject/private/
+*.class
+*.jar
+
+# Datos de trabajo del programa (el juego de datos de prueba sí se versiona en datos/ejemplo)
+datos/*.txt
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
