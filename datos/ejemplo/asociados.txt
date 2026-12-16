@@ -1,0 +1,7 @@
+102340567;A-0001;María Fernanda Rojas Mena;SJ;185000.0
+203450678;A-0002;Carlos Eduardo Vargas Solís;SJ;92500.5
+304560789;A-0003;Laura Patricia Jiménez Araya;HE;240000.0
+105670890;A-0004;Andrés Gerardo Mora Quesada;HE;58000.0
+206780901;A-0005;Sofía Alejandra Castro Brenes;CA;130000.0
+307890012;A-0006;José Pablo Segura Chaves;CA;47500.0
+108901123;A-0007;Daniela Karina Ugalde Pérez;SJ;0.0
